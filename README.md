@@ -1,4 +1,4 @@
-# Sysglow
+﻿# Sysglow
 
 Schlankes Desktop-Widget für Windows im Hacker-Stil – geschrieben in Rust, ohne Laufzeit, ohne Treiber.
 Ersetzt Rainmeter-Skins für Systemwerte und Ping.
@@ -9,7 +9,7 @@ Ersetzt Rainmeter-Skins für Systemwerte und Ping.
 
 ![Sysglow mit allen Elementen](assets/screenshot.png)
 
-Maus auf einem Graphen zeigt Uhrzeit und Wert der Messung:
+Maus auf einem Graphen zeigt Uhrzeit und Wert der Messung, bei CPU und GPU auch Takt und Temperatur:
 
 ![Uhrzeit und Wert beim Hover auf dem CPU-Graphen](assets/screenshot-hover.png)
 
