@@ -3,6 +3,10 @@
 Schlankes Desktop-Widget für Windows im Hacker-Stil – geschrieben in Rust, ohne Laufzeit, ohne Treiber.
 Ersetzt Rainmeter-Skins für Systemwerte und Ping.
 
+[![Download](https://img.shields.io/github/v/release/IcHiAT/sysglow?label=Download&style=for-the-badge&color=2ea44f)](https://github.com/IcHiAT/sysglow/releases/latest)
+
+**Windows** `Sysglow.exe` – unter [Releases](https://github.com/IcHiAT/sysglow/releases/latest).
+
 ![Sysglow mit allen Elementen](assets/screenshot.png)
 
 Maus auf einem Graphen zeigt Uhrzeit und Wert der Messung:
