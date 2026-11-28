@@ -85,7 +85,9 @@ pub const DEFAULT_SETTINGS: &str = "\
 # todo_datei     = Datei der Todo-Liste; leer = todo.txt neben dieser ini (eine Aufgabe je Zeile, \"x \" vorne = erledigt)
 # farbe_termin / farbe_urlaub / farbe_geburtstag = Farben der Termine im Kalender als RRGGBB
 #
-# Termine im Kalender (Klick aufs Datum), eine Zeile je Kalender, nur lesen:
+# feiertage      = 1: Feiertage in Deutschland im Kalender zeigen, 0 = aus (auch per Rechtsklick im Kalender)
+#
+# Weitere Termine im Kalender (Klick aufs Datum), eine Zeile je Kalender, nur lesen:
 # kalender = Name | Art (termin, urlaub, geburtstag) | 1 = an, 0 = aus | https-Adresse oder .ics-Datei
 # Google: Kalender-Einstellungen > \"Geheime Adresse im iCal-Format\" kopieren. Diese Adresse nicht weitergeben.
 # kalender = Geburtstage | geburtstag | 1 | https://calendar.google.com/calendar/ical/.../basic.ics
@@ -111,6 +113,7 @@ energie_auto = 1
 plan_spiel = 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
 plan_normal = 381b4222-f694-41f0-9685-ff5bb260df2e
 spiele = r5apex r5apex_dx12
+feiertage = 1
 ";
 
 /// Prozent -> Alpha 0..255
@@ -167,6 +170,13 @@ pub enum Art {
     Urlaub,
     Geburtstag,
 }
+
+/// Oeffentlicher Google-Kalender "Feiertage in Deutschland" (mit regionalen Feiertagen).
+/// Ist bei jeder Installation dabei, an/aus ueber `feiertage = 1/0` oder das Kalender-Menue.
+pub const FEIERTAGE_URL: &str = "https://calendar.google.com/calendar/ical/de.german%23holiday%40group.v.calendar.google.com/public/basic.ics";
+
+/// `line` der eingebauten Feiertage-Quelle (sie hat keine eigene kalender-Zeile)
+pub const FEIERTAGE_ZEILE: usize = usize::MAX;
 
 /// Eine Zeile "kalender = Name | Art | an | Quelle".
 #[derive(Clone, PartialEq, Debug)]
@@ -295,6 +305,7 @@ pub fn parse_config(text: &str) -> (Settings, Vec<HostCfg>) {
     let mut hosts = Vec::new();
     let mut hat_module = false;
     let mut bekannt: Option<Vec<String>> = None;
+    let mut feiertage = true;
     for (i, raw) in text.lines().enumerate() {
         let l = raw.trim_start_matches('\u{feff}').trim();
         if l.is_empty() || l.starts_with('#') || l.starts_with(';') {
@@ -356,6 +367,7 @@ pub fn parse_config(text: &str) -> (Settings, Vec<HostCfg>) {
                 "farbe_geburtstag" => s.farben_termine[2] = parse_hex(v).unwrap_or(FARBE_GEBURTSTAG),
                 "vollbild_zeigen" => s.vollbild_zeigen = v == "1",
                 "todo_datei" => s.todo_datei = v.to_string(),
+                "feiertage" => feiertage = v != "0",
                 "energie_auto" => s.power_auto = v == "1",
                 "plan_spiel" if crate::power::parse_guid(v).is_some() => s.plan_game = v.to_lowercase(),
                 "plan_normal" if crate::power::parse_guid(v).is_some() => s.plan_normal = v.to_lowercase(),
@@ -371,6 +383,11 @@ pub fn parse_config(text: &str) -> (Settings, Vec<HostCfg>) {
         }
     }
     s.pos = pos_x.zip(pos_y);
+    // Feiertage eingebaut, ausser die ini bindet denselben Kalender schon selbst ein
+    if !s.kalender.iter().any(|q| q.quelle.eq_ignore_ascii_case(FEIERTAGE_URL)) {
+        let q = KalQuelle { name: "Feiertage".into(), art: Art::Termin, an: feiertage, quelle: FEIERTAGE_URL.into(), line: FEIERTAGE_ZEILE };
+        s.kalender.insert(0, q);
+    }
     if hat_module {
         let bekannt = bekannt.unwrap_or_else(|| MODULE_BIS_090.iter().map(|m| m.to_string()).collect());
         for m in KNOWN_MODULES.iter().filter(|m| !bekannt.iter().any(|b| b == *m)) {
@@ -468,13 +485,32 @@ farbe_urlaub = 112233
 A | 1.1.1.1
 ");
         assert_eq!(hosts.len(), 1);
-        assert_eq!(s.kalender.len(), 2);
-        assert_eq!(s.kalender[0].quelle, "https://x/a?b=c|d");
-        assert_eq!(s.kalender[0].art, Art::Geburtstag);
-        assert!(s.kalender[0].an && !s.kalender[1].an);
+        assert_eq!(s.kalender.len(), 3);
+        assert_eq!(s.kalender[0].line, FEIERTAGE_ZEILE);
+        let k = &s.kalender[1..];
+        assert_eq!(k[0].quelle, "https://x/a?b=c|d");
+        assert_eq!(k[0].art, Art::Geburtstag);
+        assert!(k[0].an && !k[1].an);
         assert!(s.version_zeigen && s.bg_farbe == 0);
-        assert_eq!(s.kalender[1].line, 1);
+        assert_eq!(k[1].line, 1);
         assert_eq!(s.farben_termine, [FARBE_TERMIN, 0x112233, FARBE_GEBURTSTAG]);
+    }
+
+    #[test]
+    fn feiertage_eingebaut() {
+        // leere ini und Vorlage: Feiertage an
+        for text in ["", DEFAULT_SETTINGS] {
+            let (s, _) = parse_config(text);
+            assert_eq!(s.kalender.len(), 1);
+            assert!(s.kalender[0].an && s.kalender[0].quelle == FEIERTAGE_URL);
+        }
+        let (s, _) = parse_config("feiertage = 0\n");
+        assert!(!s.kalender[0].an);
+        // eigene Feiertage-Zeile (alte ini): keine doppelte Quelle
+        let (s, _) = parse_config(&format!("kalender = Feiertage | termin | 0 | {FEIERTAGE_URL}\n"));
+        assert_eq!(s.kalender.len(), 1);
+        assert_eq!(s.kalender[0].line, 0);
+        assert!(!s.kalender[0].an);
     }
 }
 

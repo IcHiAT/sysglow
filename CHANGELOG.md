@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.9.3 (unveröffentlicht)
+## 0.9.3 (28.11.2026)
 
+- Behoben: Die Feiertage im Kalender gab es nur, wenn die `kalender =`-Zeile von Hand in der `sysglow.ini` stand; bei neuen Installationen fehlten sie. Jetzt sind die Feiertage in Deutschland (öffentlicher Google-Kalender, mit regionalen Feiertagen) eingebaut und standardmäßig an. Rechtsklick im Kalender → *Feiertage* schaltet sie an/aus, gespeichert als `feiertage = 0/1`. Steht dieselbe Adresse schon als eigene `kalender =`-Zeile in der ini, gilt diese, ohne doppelte Einträge.
 - Geändert: Die Energie-Zeile hat zwei Klickbereiche. Links (PWR und Planname) schaltet der Klick reihum durch alle Energiepläne, die Windows anbietet: Ausbalanciert → Höchstleistung → Energiesparmodus, eigene Pläne dahinter. Rechts schaltet der Klick zwischen „auto“ und „manuell“ (wie der Menüpunkt *Energieplan bei Spielen umschalten*). Beim Darüberfahren steht rechts „Klick: Plan“ bzw. „Klick: auto“/„Klick: manuell“. Doppelklick öffnet weiter die Energieoptionen.
 
 ## 0.9.2 (26.11.2026)

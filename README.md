@@ -42,6 +42,7 @@ Klick auf das Datum öffnet den Kalender:
 - Hover auf einen Graphen (CPU, GPU, Netz, Ping) zeigt Uhrzeit und Wert dieser Messung, bei CPU und GPU auch Takt und Temperatur
 - Klick auf Datum oder Uhrzeit öffnet den Kalender links neben dem Widget: `<` `>`, Mausrad oder Pfeiltasten wechseln den Monat, Klick auf den Titel springt zu heute, Esc oder Klick daneben schließt
 - **Termine im Kalender** aus Google-Kalendern oder .ics-Dateien (nur lesen): Urlaub hellorange hinterlegt, Termine blau unterstrichen, Geburtstage pink mit Luftballon; Liste der Einträge unter dem Monat. Das Popup lässt sich verschieben, Rechtsklick darauf schaltet einzelne Kalender an/aus oder lädt neu
+- **Feiertage** in Deutschland (öffentlicher Google-Kalender, auch regionale) sind ohne Einrichtung dabei; Rechtsklick im Kalender → *Feiertage* oder `feiertage = 0` in der ini schaltet sie ab
 - Doppelklick: CPU/GPU/RAM/Netz → Task-Manager, Laufwerk → Explorer, Ping → eigener Befehl
 - ini wird beim Speichern automatisch neu geladen
 - Sehr sparsam: ca. 770 KB exe, ca. 18 MB RAM, kaum CPU
@@ -91,6 +92,7 @@ Das Skript holt die neueste `Sysglow.exe`, prüft ihre Prüfsumme, legt sie nach
 | `plan_spiel` / `plan_normal` | GUIDs aus `powercfg /list` | Höchstleistung / Ausbalanciert |
 | `spiele` | Prozessnamen ohne `.exe`, Leerzeichen getrennt | `r5apex r5apex_dx12` |
 | `farbe_termin` / `farbe_urlaub` / `farbe_geburtstag` | Farben `RRGGBB` der Termine | 6CB8FF / FFB070 / FF7EC8 |
+| `feiertage` | 1 = Feiertage in Deutschland im Kalender, 0 = aus | 1 |
 | `vollbild_zeigen` | 1 = bei Vollbild nicht ausblenden (zum Testen) | 0 |
 | `todo_datei` | Datei der Todo-Liste, absolut oder relativ zur ini | `todo.txt` neben der ini |
 | `update_auto` | 1 = Updates selbst installieren (Menü: *Autoupdate*) | 1 |
@@ -104,11 +106,11 @@ Router     | 192.168.1.1 | 40 | 80 | 0 | cmd.exe
 Google     | 8.8.8.8     | 40 | 80 | 1
 ```
 
-Kalender, eine Zeile pro Quelle. Art: `termin`, `urlaub` oder `geburtstag`. Quelle: https/webcal-Adresse (bei Google: Kalendereinstellungen → *Geheime Adresse im iCal-Format*) oder Pfad zu einer .ics-Datei:
+Weitere Kalender (die Feiertage sind schon eingebaut), eine Zeile pro Quelle. Art: `termin`, `urlaub` oder `geburtstag`. Quelle: https/webcal-Adresse (bei Google: Kalendereinstellungen → *Geheime Adresse im iCal-Format*) oder Pfad zu einer .ics-Datei:
 
 ```
 # kalender = Name | Art | an 0/1 | Adresse oder Datei
-kalender = Feiertage | termin     | 1 | https://calendar.google.com/calendar/ical/de.german%23holiday%40group.v.calendar.google.com/public/basic.ics
+kalender = Urlaub    | urlaub     | 1 | C:\Kalender\urlaub.ics
 kalender = Bday      | geburtstag | 1 | <geheime Adresse>
 ```
 

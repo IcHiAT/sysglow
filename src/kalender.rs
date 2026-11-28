@@ -391,6 +391,20 @@ fn umschalten_in_ini(q: &KalQuelle) -> bool {
     let pfad = crate::config::ini_pfad();
     let Ok(text) = std::fs::read_to_string(&pfad) else { return false };
     let mut zeilen: Vec<String> = text.lines().map(String::from).collect();
+    if q.line == crate::config::FEIERTAGE_ZEILE {
+        // eingebaute Feiertage: "feiertage = 0/1" setzen, fehlt die Zeile, ans Ende
+        // (nicht dazwischen, sonst verrutschen die Zeilennummern der anderen Kalender)
+        let neu = format!("feiertage = {}", if q.an { 0 } else { 1 });
+        let ist_key = |l: &String| {
+            let l = l.trim_start_matches('\u{feff}').trim();
+            !l.starts_with('#') && !l.starts_with(';') && l.split_once('=').is_some_and(|(k, _)| k.trim().eq_ignore_ascii_case("feiertage"))
+        };
+        match zeilen.iter().position(ist_key) {
+            Some(i) => zeilen[i] = neu,
+            None => zeilen.push(neu),
+        }
+        return std::fs::write(&pfad, zeilen.join("\r\n") + "\r\n").is_ok();
+    }
     let Some(z) = zeilen.get_mut(q.line) else { return false };
     let Some((k, v)) = z.split_once('=') else { return false };
     if !k.trim().trim_start_matches('\u{feff}').eq_ignore_ascii_case("kalender") || crate::config::parse_kalender(v, q.line).as_ref() != Some(q) {
