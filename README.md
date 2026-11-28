@@ -1,4 +1,4 @@
-﻿# Sysglow
+# Sysglow
 
 Schlankes Desktop-Widget für Windows im Hacker-Stil – geschrieben in Rust, ohne Laufzeit, ohne Treiber.
 Ersetzt Rainmeter-Skins für Systemwerte und Ping.
