@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.4 (01.12.2026)
+
+- Neu: Rechtsklick → *Immer im Hintergrund* (Haken, gespeichert als `immer_hintergrund = 0/1`). Sysglow bleibt dann immer ganz unten auf dem Desktop: Es springt nicht mehr vor Vollbild-Programme, Taskleiste, Startmenü oder andere Fenster und wird bei Vollbild auch nicht aus- und wieder eingeblendet.
+- Behoben: Auf manchen Rechnern stockte die Maus und im Headset war ein Piepen/Knacken zu hören. Sysglow fragte jede Sekunde Temperatur und Takt der Grafikkarte beim Treiber an, auch wenn das GPU-Element gar nicht angezeigt wurde. Bei Laptops mit zusätzlicher Grafikkarte kann diese Abfrage die schlafende Karte jedes Mal aufwecken. Jetzt fragt Sysglow nur noch, wenn das GPU-Element an ist, und hört mit Temperatur und Takt ganz auf, wenn der Treiber dafür auffällig lange braucht (dann fehlen nur diese beiden Werte; Last und Speicher bleiben).
+
 ## 0.9.3 (28.11.2026)
 
 - Behoben: Die Feiertage im Kalender gab es nur, wenn die `kalender =`-Zeile von Hand in der `sysglow.ini` stand; bei neuen Installationen fehlten sie. Jetzt sind die Feiertage in Deutschland (öffentlicher Google-Kalender, mit regionalen Feiertagen) eingebaut und standardmäßig an. Rechtsklick im Kalender → *Feiertage* schaltet sie an/aus, gespeichert als `feiertage = 0/1`. Steht dieselbe Adresse schon als eigene `kalender =`-Zeile in der ini, gilt diese, ohne doppelte Einträge.

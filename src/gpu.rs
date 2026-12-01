@@ -42,6 +42,8 @@ pub struct Gpu {
     /// Takt und Temperatur je Messung, parallel zu hist (fuer Hover auf dem Graphen)
     pub ghz_hist: VecDeque<Option<f32>>,
     pub temp_hist: VecDeque<Option<f32>>,
+    /// Zahl der langsamen Treiberabfragen; ab 3 werden Temperatur und Takt nicht mehr gelesen
+    langsam: u8,
 }
 
 impl Drop for Gpu {
@@ -205,6 +207,7 @@ impl Gpu {
                 zeit: VecDeque::new(),
                 ghz_hist: VecDeque::new(),
                 temp_hist: VecDeque::new(),
+                langsam: 0,
             })
         }
     }
@@ -223,8 +226,21 @@ impl Gpu {
                 self.load = je_engine.values().fold(0.0f64, |m, &v| m.max(v)).clamp(0.0, 100.0) as f32;
                 self.vram_used = werte(self.speicher).iter().filter(|(n, _)| n.contains(&self.luid)).map(|(_, v)| *v as u64).sum();
             }
-            self.temp = temperatur(self.adapter);
-            self.ghz = takt(self.adapter);
+            // Temperatur und Takt fragt Windows beim Grafiktreiber an. Auf manchen Rechnern (Laptop mit
+            // schlafender Zusatz-GPU) weckt das die Karte jedes Mal auf: Maus stockt, Ton knackt/piept.
+            // Dauert die Abfrage auffaellig lange, bleibt sie ab dann aus.
+            if self.langsam < 3 {
+                let t0 = std::time::Instant::now();
+                self.temp = temperatur(self.adapter);
+                self.ghz = takt(self.adapter);
+                if t0.elapsed() >= std::time::Duration::from_millis(15) {
+                    self.langsam += 1;
+                    if self.langsam >= 3 {
+                        self.temp = None;
+                        self.ghz = None;
+                    }
+                }
+            }
         }
         push_hist(&mut self.hist, self.load / 100.0);
         push_hist(&mut self.zeit, jetzt());

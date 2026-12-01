@@ -70,6 +70,7 @@ const MENU_VERSION: usize = 11;
 const MENU_BG: usize = 12;
 const MENU_UPDATE: usize = 13;
 const MENU_UPDATE_AUTO: usize = 14;
+const MENU_HINTERGRUND: usize = 15;
 const MENU_COLOR: usize = 200; // + Index in THEMES
 const MENU_MODULE: usize = 100; // + Index in KNOWN_MODULES
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -180,6 +181,7 @@ unsafe fn show_menu(hwnd: HWND) {
         return;
     };
     let update_auto = with_app(|a| a.settings.update_auto).unwrap_or(true);
+    let hintergrund = with_app(|a| a.settings.immer_hintergrund).unwrap_or(false);
     let update = update::zustand();
     let auto = autostart_enabled();
     let im_startmenue = startmenue::vorhanden("Sysglow");
@@ -219,6 +221,7 @@ unsafe fn show_menu(hwnd: HWND) {
     // Kommt keine Temperatur, steht der Grund direkt im Menue statt nur "–" im Widget
     let temp_text = temp_fehler.map_or("CPU-Temperatur lesen (einmal Admin)", |f| f.text());
     AppendMenuW(menu, MF_STRING | check(temp_an), MENU_CPUTEMP, wide(temp_text).as_ptr());
+    AppendMenuW(menu, MF_STRING | check(hintergrund), MENU_HINTERGRUND, wide("Immer im Hintergrund").as_ptr());
     AppendMenuW(menu, MF_STRING | check(locked), MENU_LOCK, wide("Position sperren").as_ptr());
     AppendMenuW(menu, MF_STRING, MENU_RESETPOS, wide("Position zurücksetzen").as_ptr());
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
@@ -250,6 +253,16 @@ unsafe fn show_menu(hwnd: HWND) {
             with_app(|a| {
                 a.settings.locked = !locked;
                 a.set_key("gesperrt", if locked { "0" } else { "1" });
+            });
+        }
+        MENU_HINTERGRUND => {
+            with_app(|a| {
+                a.settings.immer_hintergrund = !hintergrund;
+                a.set_key("immer_hintergrund", if hintergrund { "0" } else { "1" });
+                a.update_visibility();
+                if !hintergrund {
+                    a.z_setzen(false); // sofort nach ganz unten, auch wenn es gerade ueber einem Vollbild lag
+                }
             });
         }
         MENU_RESETPOS => {

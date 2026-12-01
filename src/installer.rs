@@ -62,10 +62,11 @@ fn umbrechen(eintrag: &str, max: usize) -> Vec<String> {
     zeilen.into_iter().enumerate().map(|(i, t)| format!("{} {t}", if i == 0 { zeichen } else { ' ' })).collect()
 }
 
-pub const NEUES_FUER: &str = "0.9.3";
+pub const NEUES_FUER: &str = "0.9.4";
 pub const NEUES: &[&str] = &[
-    "+ Feiertage im Kalender bei jeder Installation, Rechtsklick im Kalender an/aus",
-    "* PWR-Zeile: links Plan durchschalten, rechts auto/manuell",
+    "+ Rechtsklick: Immer im Hintergrund",
+    "* GPU-Werte nur, wenn das Element an ist",
+    "* Maus-Stocken auf manchen Laptops",
 ];
 
 #[derive(Clone, Copy, PartialEq)]

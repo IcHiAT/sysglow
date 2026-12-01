@@ -82,6 +82,7 @@ pub const DEFAULT_SETTINGS: &str = "\
 # plan_spiel / plan_normal = GUID des Energieplans (powercfg /list), Standard Hoechstleistung / Ausbalanciert
 # spiele         = Prozessnamen ohne .exe, mit Leerzeichen getrennt; Direct3D-Vollbild zaehlt immer als Spiel
 # vollbild_zeigen = 1: auch ueber Vollbild-Programmen sichtbar bleiben (zum Testen), Standard 0 = ausblenden
+# immer_hintergrund = 1: immer ganz unten bleiben, nie vor Vollbild, Taskleiste oder andere Fenster springen (auch per Rechtsklick)
 # todo_datei     = Datei der Todo-Liste; leer = todo.txt neben dieser ini (eine Aufgabe je Zeile, \"x \" vorne = erledigt)
 # farbe_termin / farbe_urlaub / farbe_geburtstag = Farben der Termine im Kalender als RRGGBB
 #
@@ -247,6 +248,8 @@ pub struct Settings {
     pub kalender: Vec<KalQuelle>,
     /// auch bei Vollbild-Programmen sichtbar bleiben
     pub vollbild_zeigen: bool,
+    /// immer ganz unten bleiben, nie nach vorn holen (Menue "Immer im Hintergrund")
+    pub immer_hintergrund: bool,
     /// Farben fuer Termin, Urlaub, Geburtstag
     pub farben_termine: [u32; 3],
     /// eigene Datei der Todo-Liste (leer = todo.txt neben der ini)
@@ -297,6 +300,7 @@ pub fn parse_config(text: &str) -> (Settings, Vec<HostCfg>) {
         games: vec!["r5apex".into(), "r5apex_dx12".into()],
         kalender: Vec::new(),
         vollbild_zeigen: false,
+        immer_hintergrund: false,
         farben_termine: [FARBE_TERMIN, FARBE_URLAUB, FARBE_GEBURTSTAG],
         todo_datei: String::new(),
     };
@@ -366,6 +370,7 @@ pub fn parse_config(text: &str) -> (Settings, Vec<HostCfg>) {
                 "farbe_urlaub" => s.farben_termine[1] = parse_hex(v).unwrap_or(FARBE_URLAUB),
                 "farbe_geburtstag" => s.farben_termine[2] = parse_hex(v).unwrap_or(FARBE_GEBURTSTAG),
                 "vollbild_zeigen" => s.vollbild_zeigen = v == "1",
+                "immer_hintergrund" => s.immer_hintergrund = v == "1",
                 "todo_datei" => s.todo_datei = v.to_string(),
                 "feiertage" => feiertage = v != "0",
                 "energie_auto" => s.power_auto = v == "1",

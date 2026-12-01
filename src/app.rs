@@ -658,7 +658,9 @@ impl App {
         if self.user_hidden {
             return (false, false);
         }
-        if self.settings.vollbild_zeigen {
+        // "Immer im Hintergrund": nie ausblenden, nie nach vorn holen; ganz unten liegt es
+        // ohnehin hinter jedem Vollbild-Fenster
+        if self.settings.vollbild_zeigen || self.settings.immer_hintergrund {
             return (true, false);
         }
         let fg = unsafe { GetForegroundWindow() };
@@ -699,7 +701,7 @@ impl App {
     /// - Startmenue/Taskleiste/eigenes Menue vorn: TOPMOST (bei offenem Startmenue wirkt
     ///   HWND_TOP nicht, getestet 26.11.2026 mit Apex)
     /// - normales Fenster vorn (Browser, Claude): direkt darunter einsortieren
-    fn z_setzen(&self, oben: bool) {
+    pub fn z_setzen(&self, oben: bool) {
         const F: u32 = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
         unsafe {
             let ist_topmost = GetWindowLongW(self.hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0;
@@ -760,8 +762,11 @@ impl App {
         }
         self.cpu_temp = self.cputemp.wert();
         self.stats.sample(self.cpu_temp);
-        if let Some(g) = &mut self.gpu {
-            g.sample();
+        // Treiberabfragen (Temperatur, Takt) nur, wenn das GPU-Element auch angezeigt wird
+        if self.settings.modules.iter().any(|m| m == "gpu") {
+            if let Some(g) = &mut self.gpu {
+                g.sample();
+            }
         }
         self.takte = self.takte.wrapping_add(1);
         if self.cpu_temp.is_none() && self.takte % 100 == 0 {
