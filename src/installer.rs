@@ -66,7 +66,7 @@ pub const NEUES_FUER: &str = "0.9.4";
 pub const NEUES: &[&str] = &[
     "+ Rechtsklick: Immer im Hintergrund",
     "* GPU-Werte nur, wenn das Element an ist",
-    "* Maus-Stocken auf manchen Laptops",
+    "* Maus-Stocken auf Laptops (Fix)",
 ];
 
 #[derive(Clone, Copy, PartialEq)]
